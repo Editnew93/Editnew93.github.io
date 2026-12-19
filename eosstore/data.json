@@ -23,6 +23,12 @@
       "author": "Editnew93",
       "name": "Audio Player",
       "desc": "Play Audios!"
+    },
+    {
+      "file": "/hardware/hardwarecontroller.eos",
+      "author": "Editnew93",
+      "name": "Hardware Controller",
+      "desc": "Take a look at your hardwares and extend it with empty spaces."
     }
   ]
 }
