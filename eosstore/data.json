@@ -19,9 +19,9 @@
       "desc": "Take a look at your running tasks and terminate them."
     },
     {
-      "file": "/ap/audioplayer.eos",
+      "file": "/mp/mediaplayer.eos",
       "author": "Editnew93",
-      "name": "Audio Player",
+      "name": "Media Player",
       "desc": "Play Audios!"
     },
     {
