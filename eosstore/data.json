@@ -17,6 +17,12 @@
       "author": "Editnew93",
       "name": "Task Manager",
       "desc": "Take a look at your running tasks and terminate them."
+    },
+    {
+      "file": "/ap/audioplayer.eos",
+      "author": "Editnew93",
+      "name": "Audio Player",
+      "desc": "Play Audios!"
     }
   ]
 }
