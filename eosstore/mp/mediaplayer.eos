@@ -1,0 +1,92 @@
+# Media Player for EditOS
+# Finds sound and picture files on the data disk (Documents, Downloads, Desktop, Music, Pictures, Videos),
+# on USB sticks and on discs, and plays them. Double-clicking a media file in Files also opens it here.
+# Plays WAV sound (16-bit) and shows PNG / JPG / GIF / SVG pictures. MP3 and video files are listed,
+# but they can't be decoded yet.
+# Keys: up / down pick, Enter open, Space play / pause, R rescan.
+
+app "Media Player"
+size 780 500
+accent cba6f7
+handles media
+
+var top 0
+var sel 0
+
+text 20 16 "Media Player" big
+text 20 40 "{n} files found" dim if some
+text 20 40 "No media found - put files in Music or Pictures, or insert a disc" dim if empty
+
+text 22 66 "{r0:m}" if s0
+text 22 100 "{r1:m}" if s1
+text 22 134 "{r2:m}" if s2
+text 22 168 "{r3:m}" if s3
+text 22 202 "{r4:m}" if s4
+text 22 236 "{r5:m}" if s5
+text 22 270 "{r6:m}" if s6
+text 22 304 "{r7:m}" if s7
+text 22 338 "{r8:m}" if s8
+text 22 372 "{r9:m}" if s9
+
+button 12 410 60 32 "^" color 45475a { if top > 0 { top -= 10 } if top < 0 { top = 0 } }
+button 80 410 60 32 "v" color 45475a { if top + 10 < mediacount { top += 10 } }
+button 148 410 116 32 "Rescan" color 45475a { mediascan }
+
+text 290 20 "{cur:m}" bold
+text 290 380 "{pos:t} / {len:t}" dim if audio
+text 290 380 "Picture" dim if picture
+text 290 380 "Can't play this format yet (WAV, PNG, JPG, GIF, SVG work)" color f38ba8 if other
+
+button 290 430 90 40 "Prev" { if mediacur > 0 { mediaload mediacur - 1 } }
+button 388 430 110 40 "Play" if canplay { mediaplay }
+button 388 430 110 40 "Pause" if playing { mediapause }
+button 506 430 90 40 "Stop" color a6adc8 { mediastop }
+button 604 430 90 40 "Next" { if mediacur + 1 < mediacount { mediaload mediacur + 1 } }
+
+start { mediascan }
+
+# keeps the time and progress bar moving (the labels are updated in draw)
+every 200 { t = t + 1 }
+
+draw {
+    n = mediacount; empty = n == 0; some = n > 0; cur = mediacur
+    r0 = top; r1 = top + 1; r2 = top + 2; r3 = top + 3; r4 = top + 4; r5 = top + 5; r6 = top + 6; r7 = top + 7; r8 = top + 8; r9 = top + 9
+    s0 = r0 < n; s1 = r1 < n; s2 = r2 < n; s3 = r3 < n; s4 = r4 < n; s5 = r5 < n; s6 = r6 < n; s7 = r7 < n; s8 = r8 < n; s9 = r9 < n
+    audio = mediakind == 1; picture = mediakind == 2; other = mediakind == 3
+    playing = mediaplaying; canplay = not playing; pos = mediapos; len = medialen
+    fill 0, 0, 276, 500, #181825
+    if mediacur >= top and mediacur < top + 10 { round 10, 60 + (mediacur - top) * 34, 256, 30, 6, #313244 }
+    if sel >= top and sel < top + 10 and sel != mediacur { round 10, 60 + (sel - top) * 34, 256, 30, 6, #252536 }
+    mediashow 290, 48, 470, 320
+    if audio and len > 0 {
+        round 290, 404, 470, 8, 4, #313244
+        round 290, 404, 470 * pos / len, 8, 4, #cba6f7
+    }
+}
+
+# click a row to open it, click the progress bar to jump
+onclick {
+    if mousex < 270 and mousey >= 60 and mousey < 400 {
+        i = top + (mousey - 60) / 34
+        if i < mediacount { sel = i; mediaload i}
+    }
+    if audio and len > 0 and mousex >= 290 and mousex < 760 and mousey >= 396 and mousey < 420 {
+        mediaseek (mousex - 290) * len / 470
+    }
+}
+
+onscroll {
+    top += wheel * 3
+    if top > mediacount - 10 { top = mediacount - 10 }
+    if top < 0 { top = 0 }
+}
+
+onkey {
+    if key == 1001 and sel > 0 { sel -= 1 }
+    if key == 1002 and sel + 1 < mediacount { sel += 1 }
+    if sel < top { top = sel }
+    if sel >= top + 10 { top = sel - 9 }
+    if key == 13 { mediaload sel }
+    if key == ' ' { if mediaplaying { mediapause } else { mediaplay } }
+    if key == 'r' or key == 'R' { mediascan }
+}
