@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "file": "/snake/snake.eos",
+      "author": "Editnew93",
+      "name": "Snake!",
+      "desc": "Come play Snake!"
+    },
+    {
+      "file": "/bios/bios.eos",
+      "author": "Editnew93",
+      "name": "BIOS Manager",
+      "desc": "Manage your BIOS."
+    },
+    {
+      "file": "/tm/taskmgr.eos",
+      "author": "Editnew93",
+      "name": "Task Manager",
+      "desc": "Take a look at your running tasks and terminate them."
+    }
+  ]
+}
