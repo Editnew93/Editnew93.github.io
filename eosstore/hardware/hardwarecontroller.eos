@@ -1,9 +1,11 @@
 # Hardware Controller for EditOS
-# One place for the computer's devices: screen, memory, sound (volume + test tone), mouse speed,
-# network and every drive (free space, open, eject).
+# Changes the size of a disk's file system (for example the data disk from 62 MB to 128 MB).
+# Your files are kept: they are copied into memory, the disk is formatted again with the new size,
+# and the files are written back. A disk can only grow up to the size of the (virtual) disk under it:
+# in VMware, turn the VM off and use VM Settings > Hard Disk > Expand first, then come back here.
 
 app "Hardware Controller"
-size 760 540
+size 760 560
 accent 94e2d5
 
 var d0 0
@@ -12,99 +14,88 @@ var d2 2
 var d3 3
 var d4 4
 var d5 5
+var sel 0
+var want 0
+var confirm 0
 
 text 20 14 "Hardware Controller" big
-text 20 50 "Screen {sw} x {sh}    Memory {mu} MB used of {mt} MB    Up {uh}h {um}m" dim
-
-# ---- sound
-text 20 86 "Sound" bold
-text 20 110 "HD Audio ready" color a6e3a1 if snd
-text 20 110 "No sound card found" color f38ba8 if nosnd
-text 20 136 "Volume {vol}%"
-button 20 190 44 32 "-" color 45475a { setvolume volume - 10 }
-button 72 190 44 32 "+" color 45475a { setvolume volume + 10 }
-button 124 190 110 32 "Test tone" { beep 660, 150; beep 880, 150; beep 1320, 250 }
-
-# ---- mouse
-text 270 86 "Mouse" bold
-text 270 110 "Mouse found" color a6e3a1 if mok
-text 270 110 "No mouse found" color f38ba8 if nomouse
-text 270 136 "Speed {ms}x"
-button 270 190 56 32 "1x" color 45475a { setmouse 1 }
-button 332 190 56 32 "2x" color 45475a { setmouse 2 }
-button 394 190 56 32 "4x" color 45475a { setmouse 4 }
-button 456 190 56 32 "8x" color 45475a { setmouse 8 }
-
-# ---- network
-text 550 86 "Network" bold
-text 550 110 "Connected" color a6e3a1 if net
-text 550 110 "Service on, not online" color f9e2af if netwait
-text 550 110 "Network service off" color f38ba8 if netoff
-button 550 190 150 32 "Network settings" color 45475a { open network }
+text 20 50 "Change how big a disk is. Your files are kept." dim
 
 # ---- drives
-text 20 250 "Drives ({nd})" bold
-button 600 242 140 30 "Rescan" color 45475a { rescan }
+text 20 86 "Drives" bold
+text 70 116 "{d0:d}" if s0
+text 70 158 "{d1:d}" if s1
+text 70 200 "{d2:d}" if s2
+text 70 242 "{d3:d}" if s3
+text 290 116 "{t0} MB  (disk {m0} MB)" dim if s0
+text 290 158 "{t1} MB  (disk {m1} MB)" dim if s1
+text 290 200 "{t2} MB  (disk {m2} MB)" dim if s2
+text 290 242 "{t3} MB  (disk {m3} MB)" dim if s3
+button 620 110 120 30 "Select" color 45475a if r0 { sel = 0; want = drivetotal 0; confirm = 0 }
+button 620 152 120 30 "Select" color 45475a if r1 { sel = 1; want = drivetotal 1; confirm = 0 }
+button 620 194 120 30 "Select" color 45475a if r2 { sel = 2; want = drivetotal 2; confirm = 0 }
+button 620 236 120 30 "Select" color 45475a if r3 { sel = 3; want = drivetotal 3; confirm = 0 }
 
-text 70 288 "{d0:d}" if s0
-text 70 330 "{d1:d}" if s1
-text 70 372 "{d2:d}" if s2
-text 70 414 "{d3:d}" if s3
-text 70 456 "{d4:d}" if s4
-text 70 498 "{d5:d}" if s5
-text 300 288 "{f0} MB free of {t0} MB" dim if s0
-text 300 330 "{f1} MB free of {t1} MB" dim if s1
-text 300 372 "{f2} MB free of {t2} MB" dim if s2
-text 300 414 "{f3} MB free of {t3} MB" dim if s3
-text 300 456 "{f4} MB free of {t4} MB" dim if s4
-text 300 498 "{f5} MB free of {t5} MB" dim if s5
+# ---- the selected drive
+text 20 290 "{sel:d}" big
+text 20 326 "Now {cur} MB    Files {used} MB    Disk {max} MB" dim
+text 20 326 "This drive can't be resized (only FAT disks and USB sticks)" color f38ba8 if fixed
+text 20 366 "New size  {want} MB" bold
+button 20 400 70 36 "-64" color 45475a { want -= 64; confirm = 0 }
+button 96 400 70 36 "-16" color 45475a { want -= 16; confirm = 0 }
+button 172 400 70 36 "+16" color 45475a { want += 16; confirm = 0 }
+button 248 400 70 36 "+64" color 45475a { want += 64; confirm = 0 }
+button 324 400 90 36 "Max" color 45475a { want = max; confirm = 0 }
+button 470 400 270 36 "Apply" if canapply { confirm = 1 }
+text 20 450 "All files are copied to memory and written back. Don't turn the computer off." color f9e2af if confirm
+button 470 476 270 40 "Resize now" color f38ba8 if confirm { resize sel, want; confirm = 0; want = drivetotal sel }
 
-button 560 282 80 30 "Open" color 45475a if s0 { opendrive 0 }
-button 560 324 80 30 "Open" color 45475a if s1 { opendrive 1 }
-button 560 366 80 30 "Open" color 45475a if s2 { opendrive 2 }
-button 560 408 80 30 "Open" color 45475a if s3 { opendrive 3 }
-button 560 450 80 30 "Open" color 45475a if s4 { opendrive 4 }
-button 560 492 80 30 "Open" color 45475a if s5 { opendrive 5 }
-button 648 282 92 30 "Eject" color f9e2af if e0 { eject 0 }
-button 648 324 92 30 "Eject" color f9e2af if e1 { eject 1 }
-button 648 366 92 30 "Eject" color f9e2af if e2 { eject 2 }
-button 648 408 92 30 "Eject" color f9e2af if e3 { eject 3 }
-button 648 450 92 30 "Eject" color f9e2af if e4 { eject 4 }
-button 648 492 92 30 "Eject" color f9e2af if e5 { eject 5 }
+text 20 450 "To go past {max} MB: turn the VM off, VM Settings > Hard Disk > Expand." dim if atmax
 
-every { t = t + 1 }
+text 20 528 "Done - the disk was resized and your files are back." color a6e3a1 if st1
+text 20 528 "Too small for your files (or under 34 MB)." color f38ba8 if st2
+text 20 528 "Bigger than the disk - expand the virtual disk first." color f38ba8 if st3
+text 20 528 "Writing to the disk failed." color f38ba8 if st4
+text 20 528 "This drive can't be resized." color f38ba8 if st5
+text 20 528 "The disk didn't come back - restart the computer." color f38ba8 if st6
+text 20 528 "Not enough memory to hold your files." color f38ba8 if st7
+text 20 528 "Resized, but some files couldn't be written back." color f9e2af if st8
+
+start { want = drivetotal 0 }
+
+every { t = 1 }
 
 draw {
-    sw = screenw; sh = screenh; mu = memused / 1024; mt = memtotal; uh = uptime / 3600; um = uptime / 60 % 60
-    snd = soundok; nosnd = not snd; vol = volume
-    mok = mouseok; nomouse = not mok; ms = mousespeed
-    net = online; netwait = netrunning and not net; netoff = not netrunning
     nd = drives
-    s0 = nd > 0; s1 = nd > 1; s2 = nd > 2; s3 = nd > 3; s4 = nd > 4; s5 = nd > 5
-    t0 = drivetotal 0; t1 = drivetotal 1; t2 = drivetotal 2; t3 = drivetotal 3; t4 = drivetotal 4; t5 = drivetotal 5
-    f0 = drivefree 0; f1 = drivefree 1; f2 = drivefree 2; f3 = drivefree 3; f4 = drivefree 4; f5 = drivefree 5
-    e0 = (drivekind 0) >= 3; e1 = (drivekind 1) >= 3; e2 = (drivekind 2) >= 3
-    e3 = (drivekind 3) >= 3; e4 = (drivekind 4) >= 3; e5 = (drivekind 5) >= 3
-    # volume bar
-    round 20, 162, 214, 10, 5, #313244
-    round 20, 162, 214 * vol / 100, 10, 5, #94e2d5
-    # drive icons and used-space bars
+    s0 = nd > 0; s1 = nd > 1; s2 = nd > 2; s3 = nd > 3
+    t0 = drivetotal 0; t1 = drivetotal 1; t2 = drivetotal 2; t3 = drivetotal 3
+    m0 = diskmax 0; m1 = diskmax 1; m2 = diskmax 2; m3 = diskmax 3
+    r0 = m0 > 0; r1 = m1 > 0; r2 = m2 > 0; r3 = m3 > 0
+    cur = drivetotal sel; used = cur - drivefree sel; max = diskmax sel; fixed = max == 0
+    if want > max { want = max }
+    if want < 34 { want = 34 }
+    canapply = max > 0 and want != cur and not confirm
+    atmax = max > 0 and want >= max and not confirm
+    st = resizestatus
+    st1 = st == 1; st2 = st == 2; st3 = st == 3; st4 = st == 4; st5 = st == 5; st6 = st == 6; st7 = st == 7; st8 = st == 8
+    # drive icons
     k = 0
-    while k < nd and k < 6 {
-        y = 282 + k * 42
+    while k < nd and k < 4 {
+        y = 110 + k * 42
         kind = drivekind k
         c = #94e2d5
         if kind == 2 { c = #cba6f7 }
         if kind == 3 { c = #fab387 }
         if kind == 4 { c = #f9e2af }
         round 20, y + 2, 36, 26, 6, c
-        tot = drivetotal k; fr = drivefree k
-        round 70, y + 24, 470, 6, 3, #313244
-        if tot > 0 {
-            bc = #89b4fa
-            if fr * 10 < tot { bc = #f38ba8 }
-            round 70, y + 24, 470 * ((tot - fr) / 16) / ((tot / 16) + 1), 6, 3, bc
-        }
+        if k == sel { round 14, y - 4, 726, 38, 8, #313244 }
+        round 20, y + 2, 36, 26, 6, c
         k += 1
+    }
+    # size bar: files / new size / disk
+    if max > 0 {
+        round 20, 496, 430, 14, 7, #313244
+        round 20, 496, 430 * want / max, 14, 7, #94e2d5
+        round 20, 496, 430 * used / max, 14, 7, #f38ba8
     }
 }
