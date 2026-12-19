@@ -1,0 +1,111 @@
+# Snake for EditOS
+# Arrows or WASD to steer, Space to pause, R to restart.
+# Eat the red apples to grow. Don't hit the walls or yourself!
+
+app "Snake"
+size 420 474
+accent a6e3a1
+
+var cell 20
+var cols 20
+var rows 20
+var speed 140
+var restart 1
+var best 0
+var dead 0
+var paused 0
+var waiting 1
+array sx 400
+array sy 400
+
+text 12 14 "Score {score}" bold
+text 150 14 "Best {best}" dim
+text 268 14 "Length {len}" dim
+text 12 450 "Arrows / WASD steer   Space pause   R restart" dim
+text 44 212 "Game over!  Score {score}" big color f38ba8 if dead
+text 114 248 "Space or R to play again" if dead
+text 162 230 "Paused" big if paused
+text 102 230 "Press an arrow key to start" if waiting
+
+every speed {
+  if restart == 1 {
+    len = 3
+    i = 0
+    while i < len { sx[i] = 8 - i; sy[i] = 10; i += 1 }
+    dx = 1; dy = 0; ndx = 1; ndy = 0
+    score = 0; dead = 0; paused = 0; speed = 140; restart = 0; newfood = 1
+  }
+  if newfood == 1 {
+    ok = 0
+    while ok == 0 {
+      fx = rand cols; fy = rand rows; ok = 1
+      i = 0
+      while i < len { if sx[i] == fx and sy[i] == fy { ok = 0 }; i += 1 }
+    }
+    newfood = 0
+  }
+  if dead == 0 and paused == 0 and waiting == 0 {
+    dx = ndx; dy = ndy
+    hx = sx[0] + dx; hy = sy[0] + dy
+    if hx < 0 or hy < 0 or hx >= cols or hy >= rows { dead = 1 }
+    i = 0
+    while i < len - 1 { if sx[i] == hx and sy[i] == hy { dead = 1 }; i += 1 }
+    if dead == 0 {
+      grow = 0
+      if hx == fx and hy == fy { grow = 1 }
+      if grow == 1 and len < 400 { len += 1 }
+      i = len - 1
+      while i > 0 { sx[i] = sx[i - 1]; sy[i] = sy[i - 1]; i -= 1 }
+      sx[0] = hx; sy[0] = hy
+      if grow == 1 {
+        score += 10; newfood = 1
+        if speed > 60 { speed -= 4 }
+      }
+      if score > best { best = score }
+    }
+  }
+}
+
+onkey {
+  if key == 1001 or key == 'w' { if dy == 0 { ndx = 0; ndy = -1 }; waiting = 0 }
+  if key == 1002 or key == 's' { if dy == 0 { ndx = 0; ndy = 1 }; waiting = 0 }
+  if key == 1004 or key == 'a' { if dx == 0 { ndx = -1; ndy = 0 }; waiting = 0 }
+  if key == 1003 or key == 'd' { if dx == 0 { ndx = 1; ndy = 0 }; waiting = 0 }
+  if key == 'r' { restart = 1; waiting = 1 }
+  if key == ' ' {
+    if dead == 1 { restart = 1; waiting = 1 } else { if waiting == 0 { paused = 1 - paused } }
+  }
+}
+
+draw {
+  # board with a checker pattern
+  round 8, 40, 404, 404, 8, #11111b
+  y = 0
+  while y < rows {
+    x = (y % 2)
+    while x < cols { fill 10 + x * cell, 42 + y * cell, cell, cell, #181825; x += 2 }
+    y += 1
+  }
+  # apple
+  round 10 + fx * cell + 3, 42 + fy * cell + 3, cell - 6, cell - 6, 7, #f38ba8
+  fill 10 + fx * cell + 9, 42 + fy * cell + 1, 2, 4, #a6e3a1
+  # snake, head last so it is on top
+  i = len - 1
+  while i >= 0 {
+    c = #a6e3a1
+    if i % 2 == 1 { c = #94d89a }
+    if i == 0 { c = #94e2d5 }
+    if dead == 1 { c = #6c7086 }
+    round 10 + sx[i] * cell + 1, 42 + sy[i] * cell + 1, cell - 2, cell - 2, 5, c
+    i -= 1
+  }
+  # eyes
+  ex = 10 + sx[0] * cell + 6 + dx * 4; ey = 42 + sy[0] * cell + 6 + dy * 4
+  if dx != 0 {
+    fill ex + 3, ey - 1, 3, 3, #11111b
+    fill ex + 3, ey + 7, 3, 3, #11111b
+  } else {
+    fill ex - 1, ey + 3, 3, 3, #11111b
+    fill ex + 7, ey + 3, 3, 3, #11111b
+  }
+}
