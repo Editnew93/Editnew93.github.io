@@ -1,0 +1,19 @@
+# BIOS Manager for EditOS
+# Restarts the computer into the EditOS BIOS setup (1440 x 800), where you can change the time zone,
+# clock, display, sound and device settings. Save there applies them and restarts again.
+
+app "BIOS Manager"
+size 470 300
+accent f9e2af
+
+text 24 18 "BIOS Manager" big
+text 24 62 "Change the time zone, clock format, display,"
+text 24 82 "sound and device settings in BIOS setup."
+text 24 114 "The computer restarts into a 1440 x 800 setup" dim
+text 24 134 "screen. Choose Save there to apply and restart." dim
+text 24 170 "Local time  {h10}{h1}:{m10}{m1}   Volume {vol}%"
+button 24 222 280 48 "Restart to BIOS setup" { bios }
+button 316 222 130 48 "Cancel" color a6adc8 { close }
+
+start { h10 = hour / 10; h1 = hour % 10; m10 = minute / 10; m1 = minute % 10; vol = volume }
+every { h10 = hour / 10; h1 = hour % 10; m10 = minute / 10; m1 = minute % 10; vol = volume }

@@ -1,0 +1,100 @@
+# Task Manager for EditOS
+# Lists running apps and system services. Click a row to select it, then press End task (or Delete).
+# Careful: ending a System process (displsrv, shell, taskgiversrv, inputsrv) stops EditOS with an error screen.
+
+app "Task Manager"
+size 600 540
+accent 89b4fa
+
+text 20 14 "Task Manager" big
+text 20 54 "{np} processes    Memory {mu} MB in use, {mt} MB installed    Up {uh}h {um}m" dim
+text 28 78 "Name" bold
+text 300 78 "Type" bold
+text 452 78 "Memory" bold
+rect 16 96 568 2 313244
+text 28 106 "{r0:p}" if s0
+text 300 106 "{r0:k}" dim if s0
+text 452 106 "{m0} KB" dim if s0
+text 28 140 "{r1:p}" if s1
+text 300 140 "{r1:k}" dim if s1
+text 452 140 "{m1} KB" dim if s1
+text 28 174 "{r2:p}" if s2
+text 300 174 "{r2:k}" dim if s2
+text 452 174 "{m2} KB" dim if s2
+text 28 208 "{r3:p}" if s3
+text 300 208 "{r3:k}" dim if s3
+text 452 208 "{m3} KB" dim if s3
+text 28 242 "{r4:p}" if s4
+text 300 242 "{r4:k}" dim if s4
+text 452 242 "{m4} KB" dim if s4
+text 28 276 "{r5:p}" if s5
+text 300 276 "{r5:k}" dim if s5
+text 452 276 "{m5} KB" dim if s5
+text 28 310 "{r6:p}" if s6
+text 300 310 "{r6:k}" dim if s6
+text 452 310 "{m6} KB" dim if s6
+text 28 344 "{r7:p}" if s7
+text 300 344 "{r7:k}" dim if s7
+text 452 344 "{m7} KB" dim if s7
+text 28 378 "{r8:p}" if s8
+text 300 378 "{r8:k}" dim if s8
+text 452 378 "{m8} KB" dim if s8
+text 28 412 "{r9:p}" if s9
+text 300 412 "{r9:k}" dim if s9
+text 452 412 "{m9} KB" dim if s9
+text 28 446 "{r10:p}" if s10
+text 300 446 "{r10:k}" dim if s10
+text 452 446 "{m10} KB" dim if s10
+
+text 20 494 "Ending a System process stops EditOS!" color f38ba8 if issys
+text 20 494 "Select a process to end it." dim if nosel
+button 404 484 180 40 "End task" color f38ba8 if hassel { kill sel; sel = -1; refresh = 1 }
+
+draw {
+  if hassel and sel >= top and sel < top + 11 { round 16, 100 + (sel - top) * 34, 568, 30, 8, #45475a }
+}
+
+start { sel = -1; refresh = 1 }
+
+onclick {
+  if mousey >= 100 and mousey < 474 {
+    row = (mousey - 100) / 34
+    if top + row < np { sel = top + row } else { sel = -1 }
+  }
+  refresh = 1
+}
+
+onscroll { top += wheel; refresh = 1 }
+
+onkey {
+  if key == 1001 and sel > 0 { sel -= 1 }
+  if key == 1002 and sel < np - 1 { sel += 1 }
+  if key == 1008 and sel >= 0 { kill sel; sel = -1 }
+  if sel >= 0 and sel < top { top = sel }
+  if sel >= top + 11 { top = sel - 10 }
+  refresh = 1
+}
+
+every 300 {
+  np = procs
+  if top > np - 11 { top = np - 11 }
+  if top < 0 { top = 0 }
+  if sel >= np { sel = -1 }
+  r0 = top + 0; s0 = r0 < np; m0 = procmem r0
+  r1 = top + 1; s1 = r1 < np; m1 = procmem r1
+  r2 = top + 2; s2 = r2 < np; m2 = procmem r2
+  r3 = top + 3; s3 = r3 < np; m3 = procmem r3
+  r4 = top + 4; s4 = r4 < np; m4 = procmem r4
+  r5 = top + 5; s5 = r5 < np; m5 = procmem r5
+  r6 = top + 6; s6 = r6 < np; m6 = procmem r6
+  r7 = top + 7; s7 = r7 < np; m7 = procmem r7
+  r8 = top + 8; s8 = r8 < np; m8 = procmem r8
+  r9 = top + 9; s9 = r9 < np; m9 = procmem r9
+  r10 = top + 10; s10 = r10 < np; m10 = procmem r10
+  mu = memused / 1024; mt = memtotal
+  up = uptime; uh = up / 3600; um = up / 60 % 60
+  hassel = sel >= 0
+  nosel = sel < 0
+  issys = 0
+  if hassel { issys = procsys sel }
+}
